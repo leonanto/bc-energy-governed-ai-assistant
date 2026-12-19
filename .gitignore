@@ -15,7 +15,8 @@ CLAUDE.md
 app/UI_TEST_PLAN.md
 
 # dbt
-ceei_dbt/target/
+ceei_dbt/target/*
+!ceei_dbt/target/semantic_manifest.json
 ceei_dbt/logs/
 
 
