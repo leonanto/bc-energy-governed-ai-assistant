@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: int_ceei_values
+    description: >
+      CEEI values with the business rules applied: the Fortis Electric window rule
+      (DECISIONS.md 2026-11-19), suspect and caveat flags from the suspect_values seed,
+      and derived lines that copy regional-only values down so bottom-up totals keep
+      them (2026-11-17, 2026-12-01). One row per org unit, source, energy type,
+      sub-sector and year.
+    data_tests:
+      # Grain. Catches seed fan-out and a derived line that clashes with an existing row.
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - org_unit
+              - source_name
+              - energy_type
+              - sub_sector
+              - year
+      # Org unit codes are exactly 7 digits, including the 300 unallocated codes.
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "regexp_full_match(org_unit, '[0-9]{7}')"
+      # Suspect rows must not carry a consumption or emissions value.
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "value_status <> 'suspect' or (consumption is null and emissions is null)"
+    columns:
+      - name: org_unit
+        description: "Seven-digit org unit code. Unallocated lines use 300 + the region's four digits."
+        data_tests:
+          - not_null
+
+      - name: level
+        description: "province, region, unincorporated, municipality, or unallocated for regional-only values that can't be placed in a community."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['province', 'region', 'unincorporated', 'municipality', 'unallocated']
+
+      - name: parent_org_unit
+        description: "Code of the parent org unit; for derived lines, the region they were copied from."
+        data_tests:
+          - not_null:
+              config:
+                where: "level <> 'province'"
+          - relationships:
+              arguments:
+                to: ref('int_ceei_values')
+                field: org_unit
+
+      - name: in_fortis_window
+        description: "True when the Fortis Electric window rule (2026-11-19) applies to the row."
+        data_tests:
+          - not_null
+
+      - name: value_status
+        description: >
+          Status of consumption and emissions: reported, withheld, not_reported,
+          not_applicable (Fortis window, series never served) or suspect (value known
+          to be wrong, set to NULL).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['reported', 'withheld', 'not_reported', 'not_applicable', 'suspect']
+
+      - name: connections_status
+        description: "Status of connections: reported, not_reported or not_applicable."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['reported', 'not_reported', 'not_applicable']
+
+      - name: flag_reason
+        description: >
+          Reason from the suspect_values seed, for both suspect rows (value set to NULL)
+          and caveat rows (value kept). value_status says which: suspect, or any other
+          status with a reason means a caveat. NULL when no seed row matched.
+        data_tests:
+          - not_null:
+              config:
+                where: "value_status = 'suspect'"
+
+      - name: flag_reason_plain
+        description: >
+          The seed's reason_plain: flag_reason in plain words for users. Set exactly when
+          flag_reason is.
+        data_tests:
+          - not_null:
+              config:
+                where: "flag_reason is not null"
+
+      - name: provenance
+        description: >
+          How the row got here: reported (a source row), allocated_from_region (a
+          regional-only value copied to the region's only community) or unallocated
+          (a regional-only value that can't be placed in a community).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['reported', 'allocated_from_region', 'unallocated']

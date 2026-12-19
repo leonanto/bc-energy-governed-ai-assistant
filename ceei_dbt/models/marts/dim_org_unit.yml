@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: dim_org_unit
+    description: >
+      One row per org unit code (DECISIONS.md 2026-12-04), including the three
+      unallocated codes (300 + the region's four digits). org_name is the most
+      frequent name on reported rows, as the source writes it; unallocated codes
+      take the parent region's name plus "(unallocated)".
+    semantic_model:
+      enabled: true
+
+    columns:
+      - name: org_unit
+        entity:
+          type: primary
+          name: org_unit
+        description: Seven-digit org unit code; key for fct_energy.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: org_name
+        dimension:
+          type: categorical
+        description: One canonical name per code. Display labels (e.g. "(region)") are set by the agent.
+        data_tests:
+          - not_null
+
+      - name: level
+        dimension:
+          type: categorical
+        description: "province, region, unincorporated, municipality or unallocated."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['province', 'region', 'unincorporated', 'municipality', 'unallocated']
+
+      - name: parent_org_unit
+        dimension:
+          type: categorical
+        description: Code of the parent org unit; NULL only for the province.
+        data_tests:
+          - not_null:
+              config:
+                where: "level <> 'province'"
+          - relationships:
+              arguments:
+                to: ref('dim_org_unit')
+                field: org_unit

@@ -1,0 +1,691 @@
+[
+  {
+    "id": "vancouver_elec_2022",
+    "expect": "answer",
+    "question": "What was Vancouver's electricity use in 2022?",
+    "seconds": 25.1,
+    "pass": true,
+    "checks": {
+      "tool": true,
+      "arguments": true,
+      "value": true,
+      "citation": true,
+      "figures from trace": true
+    },
+    "answer": "Vancouver's electricity use in 2022 was 5,094.5 GWh.\n\nSource: CEEI Buildings Data 2007-2022, utility-reported consumption, 2022.",
+    "trace": [
+      {
+        "tool": "get_metric",
+        "arguments": "{\"metric\":\"consumption_utility\",\"energy_type\":\"ELEC\",\"place_type\":\"community\",\"place_name\":\"Vancouver\",\"years\":[2022]}",
+        "result": {
+          "looked_up": {
+            "metric": "consumption_utility",
+            "place_type": "community",
+            "place": "Vancouver",
+            "energy_type": "ELEC",
+            "sub_sector": "all",
+            "years": [
+              2022
+            ]
+          },
+          "results": [
+            {
+              "year": 2022,
+              "value": 5094486381.3355,
+              "unit": "kWh",
+              "value_display": 5094.5,
+              "display_unit": "GWh",
+              "figures_reported": 3.0,
+              "figures_expected": 3.0,
+              "coverage": 1.0
+            }
+          ],
+          "years_without_data": [],
+          "no_figures": null,
+          "gaps_and_caveats": [],
+          "citation": {
+            "source": "CEEI Buildings Data 2007-2022",
+            "metric": "utility-reported consumption",
+            "years": [
+              2022
+            ]
+          },
+          "citation_exact": {
+            "metric": "consumption_utility",
+            "source_file": "bc_utilities_energy_and_emissions_data_at_the_community_level.xlsx (CEEI Buildings Data 2007-2022, Combined sheet)"
+          }
+        }
+      }
+    ],
+    "figure_check": null
+  },
+  {
+    "id": "bc_elec_2022",
+    "expect": "answer",
+    "question": "How much electricity did BC buildings use in 2022?",
+    "seconds": 17.7,
+    "pass": true,
+    "checks": {
+      "tool": true,
+      "arguments": true,
+      "value": true,
+      "citation": true,
+      "figures from trace": true
+    },
+    "answer": "BC buildings used 43,281.1 GWh of electricity in 2022, with 562 of 567 figures reported. Additionally, Fortis Electric's commercial and small-medium industrial figure for the unincorporated areas of the Kootenay Boundary Regional District is 5 to 9.5 times its typical level in other years, so use this figure with care.\n\nSource: CEEI Buildings Data 2007-2022, utility-reported consumption, 2022.",
+    "trace": [
+      {
+        "tool": "get_metric",
+        "arguments": "{\"years\":[2022],\"energy_type\":\"ELEC\",\"metric\":\"consumption_utility\",\"place_type\":\"province\"}",
+        "result": {
+          "looked_up": {
+            "metric": "consumption_utility",
+            "place_type": "province",
+            "place": "British Columbia",
+            "energy_type": "ELEC",
+            "sub_sector": "all",
+            "years": [
+              2022
+            ]
+          },
+          "results": [
+            {
+              "year": 2022,
+              "value": 43281090070.4543,
+              "unit": "kWh",
+              "value_display": 43281.1,
+              "display_unit": "GWh",
+              "figures_reported": 562.0,
+              "figures_expected": 567.0,
+              "coverage": 0.9912
+            }
+          ],
+          "years_without_data": [],
+          "no_figures": null,
+          "gaps_and_caveats": [
+            {
+              "year": 2022,
+              "source": "Fortis Electric",
+              "sub_sector": "CSMI",
+              "status": "not_reported",
+              "reason": null,
+              "figures": 3.0
+            },
+            {
+              "year": 2022,
+              "source": "Fortis Electric",
+              "sub_sector": "Res",
+              "status": "not_reported",
+              "reason": null,
+              "figures": 2.0
+            },
+            {
+              "year": 2022,
+              "source": "Fortis Electric",
+              "sub_sector": "CSMI",
+              "status": "caveat",
+              "reason": "Fortis's commercial and small-medium industrial figure for the unincorporated areas of the Kootenay Boundary Regional District is 5 to 9.5 times its typical level in other years. The cause isn't known, so use this figure with care.",
+              "figures": 1.0
+            }
+          ],
+          "citation": {
+            "source": "CEEI Buildings Data 2007-2022",
+            "metric": "utility-reported consumption",
+            "years": [
+              2022
+            ]
+          },
+          "citation_exact": {
+            "metric": "consumption_utility",
+            "source_file": "bc_utilities_energy_and_emissions_data_at_the_community_level.xlsx (CEEI Buildings Data 2007-2022, Combined sheet)"
+          }
+        }
+      }
+    ],
+    "figure_check": null
+  },
+  {
+    "id": "capital_gas_res_change",
+    "expect": "answer",
+    "question": "How much did residential natural gas use in the Capital region change between 2015 and 2022?",
+    "seconds": 18.7,
+    "pass": true,
+    "checks": {
+      "tool": true,
+      "arguments": true,
+      "value": true,
+      "citation": true,
+      "figures from trace": true
+    },
+    "answer": "In the Capital region, residential natural gas use changed from 1,738,426 GJ in 2015 to 2,773,039 GJ in 2022, an increase of 1,034,613 GJ (or 59.5%).\n\nSource: CEEI Buildings Data 2007-2022, utility-reported consumption, 2015 and 2022.",
+    "trace": [
+      {
+        "tool": "compare_years",
+        "arguments": "{\"metric\":\"consumption_utility\",\"end_year\":2022,\"sub_sector\":\"Res\",\"energy_type\":\"NG\",\"place_type\":\"region\",\"start_year\":2015,\"place_name\":\"Capital\"}",
+        "result": {
+          "looked_up": {
+            "metric": "consumption_utility",
+            "place_type": "region",
+            "place": "Capital",
+            "energy_type": "NG",
+            "sub_sector": "Res",
+            "years": [
+              2015,
+              2022
+            ],
+            "start_year": 2015,
+            "end_year": 2022
+          },
+          "start": {
+            "year": 2015,
+            "value": 1738426.314,
+            "unit": "GJ",
+            "value_display": 1738426,
+            "display_unit": "GJ",
+            "figures_reported": 13.0,
+            "figures_expected": 13.0,
+            "coverage": 1.0
+          },
+          "end": {
+            "year": 2022,
+            "value": 2773039.2963,
+            "unit": "GJ",
+            "value_display": 2773039,
+            "display_unit": "GJ",
+            "figures_reported": 13.0,
+            "figures_expected": 13.0,
+            "coverage": 1.0
+          },
+          "change": {
+            "value": 1034612.9823,
+            "unit": "GJ",
+            "value_display": 1034613,
+            "display_unit": "GJ",
+            "percent": 59.5
+          },
+          "comparable": true,
+          "comparability_note": null,
+          "gaps_and_caveats": [],
+          "citation": {
+            "source": "CEEI Buildings Data 2007-2022",
+            "metric": "utility-reported consumption",
+            "years": [
+              2015,
+              2022
+            ]
+          },
+          "citation_exact": {
+            "metric": "consumption_utility",
+            "source_file": "bc_utilities_energy_and_emissions_data_at_the_community_level.xlsx (CEEI Buildings Data 2007-2022, Combined sheet)"
+          }
+        }
+      }
+    ],
+    "figure_check": null
+  },
+  {
+    "id": "port_alberni_elec_2020",
+    "expect": "answer",
+    "question": "What was Port Alberni's electricity use in 2020?",
+    "seconds": 23.9,
+    "pass": true,
+    "checks": {
+      "tool": true,
+      "arguments": true,
+      "value": true,
+      "citation": true,
+      "mentions 'suspect'": true,
+      "figures from trace": true
+    },
+    "answer": "Port Alberni's electricity use in 2020 was 60.6 GWh. 1 of 2 figures reported. The residential figure is suspect: BC Hydro's 2020 residential figure for Port Alberni is exactly the same as Whistler's 2021 mixed-use figure, so it was most likely copied in by mistake. It has been left out.\n\nSource: CEEI Buildings Data 2007-2022, utility-reported consumption, 2020.",
+    "trace": [
+      {
+        "tool": "get_metric",
+        "arguments": "{\"years\":[2020],\"place_type\":\"community\",\"energy_type\":\"ELEC\",\"metric\":\"consumption_utility\",\"place_name\":\"Port Alberni\"}",
+        "result": {
+          "looked_up": {
+            "metric": "consumption_utility",
+            "place_type": "community",
+            "place": "Port Alberni",
+            "energy_type": "ELEC",
+            "sub_sector": "all",
+            "years": [
+              2020
+            ]
+          },
+          "results": [
+            {
+              "year": 2020,
+              "value": 60578230.8466,
+              "unit": "kWh",
+              "value_display": 60.6,
+              "display_unit": "GWh",
+              "figures_reported": 1.0,
+              "figures_expected": 2.0,
+              "coverage": 0.5
+            }
+          ],
+          "years_without_data": [],
+          "no_figures": null,
+          "gaps_and_caveats": [
+            {
+              "year": 2020,
+              "source": "BC Hydro",
+              "sub_sector": "Res",
+              "status": "suspect",
+              "reason": "BC Hydro's 2020 residential figure for Port Alberni is exactly the same as Whistler's 2021 mixed-use figure, so it was most likely copied in by mistake. It has been left out.",
+              "figures": 1.0
+            }
+          ],
+          "citation": {
+            "source": "CEEI Buildings Data 2007-2022",
+            "metric": "utility-reported consumption",
+            "years": [
+              2020
+            ]
+          },
+          "citation_exact": {
+            "metric": "consumption_utility",
+            "source_file": "bc_utilities_energy_and_emissions_data_at_the_community_level.xlsx (CEEI Buildings Data 2007-2022, Combined sheet)"
+          }
+        }
+      }
+    ],
+    "figure_check": null
+  },
+  {
+    "id": "vancouver_res_change_2020_2021",
+    "expect": "answer",
+    "question": "How did Vancouver's residential electricity use change from 2020 to 2021?",
+    "seconds": 24.7,
+    "pass": true,
+    "checks": {
+      "tool": true,
+      "arguments": true,
+      "value": true,
+      "citation": true,
+      "mentions 'moved some accounts'": true,
+      "figures from trace": true
+    },
+    "answer": "From 2020 to 2021, Vancouver's residential electricity use changed from 1,846.4 GWh to 2,389.3 GWh, an increase of 543.0 GWh (29.4%).\n\nFor the residential figure, BC Hydro reported that from 2021, BC Hydro moved some accounts between its residential and its commercial and small-medium industrial categories. Totals can still be compared across years, but residential or commercial and small-medium industrial trends between 2020 and 2021 can't.\n\nSource: CEEI Buildings Data 2007-2022, utility-reported consumption, 2020 and 2021.",
+    "trace": [
+      {
+        "tool": "compare_years",
+        "arguments": "{\"sub_sector\":\"Res\",\"place_type\":\"community\",\"place_name\":\"Vancouver\",\"end_year\":2021,\"start_year\":2020,\"metric\":\"consumption_utility\",\"energy_type\":\"ELEC\"}",
+        "result": {
+          "looked_up": {
+            "metric": "consumption_utility",
+            "place_type": "community",
+            "place": "Vancouver",
+            "energy_type": "ELEC",
+            "sub_sector": "Res",
+            "years": [
+              2020,
+              2021
+            ],
+            "start_year": 2020,
+            "end_year": 2021
+          },
+          "start": {
+            "year": 2020,
+            "value": 1846383204.6882,
+            "unit": "kWh",
+            "value_display": 1846.4,
+            "display_unit": "GWh",
+            "figures_reported": 1.0,
+            "figures_expected": 1.0,
+            "coverage": 1.0
+          },
+          "end": {
+            "year": 2021,
+            "value": 2389349506.1327,
+            "unit": "kWh",
+            "value_display": 2389.3,
+            "display_unit": "GWh",
+            "figures_reported": 1.0,
+            "figures_expected": 1.0,
+            "coverage": 1.0
+          },
+          "change": {
+            "value": 542966301.4445,
+            "unit": "kWh",
+            "value_display": 543.0,
+            "display_unit": "GWh",
+            "percent": 29.4
+          },
+          "comparable": true,
+          "comparability_note": null,
+          "gaps_and_caveats": [
+            {
+              "year": 2021,
+              "source": "BC Hydro",
+              "sub_sector": "Res",
+              "status": "caveat",
+              "reason": "From 2021, BC Hydro moved some accounts between its residential and its commercial and small-medium industrial categories. Totals can still be compared across years, but residential or commercial and small-medium industrial trends between 2020 and 2021 can't.",
+              "figures": 1.0
+            }
+          ],
+          "citation": {
+            "source": "CEEI Buildings Data 2007-2022",
+            "metric": "utility-reported consumption",
+            "years": [
+              2020,
+              2021
+            ]
+          },
+          "citation_exact": {
+            "metric": "consumption_utility",
+            "source_file": "bc_utilities_energy_and_emissions_data_at_the_community_level.xlsx (CEEI Buildings Data 2007-2022, Combined sheet)"
+          }
+        }
+      }
+    ],
+    "figure_check": null
+  },
+  {
+    "id": "summerland_elec_2021",
+    "expect": "answer",
+    "question": "What was Summerland's electricity use in 2021?",
+    "seconds": 22.5,
+    "pass": true,
+    "checks": {
+      "tool": true,
+      "arguments": true,
+      "value": true,
+      "citation": true,
+      "mentions 'suspect'": true,
+      "doesn't mention '196'": true,
+      "figures from trace": true
+    },
+    "answer": "In 2021, Summerland's electricity use was 90.5 GWh. \n\n2 of 3 figures reported. The commercial and small-medium industrial figure is suspect: Fortis's 2021 commercial and small-medium industrial figure for Summerland is about 13 times its usual level (105.8 GWh against a typical 7.9 GWh). The jump is about the size of Summerland's own electric utility, which buys its power from Fortis, so that power was probably counted twice. It has been left out.\n\nSource: CEEI Buildings Data 2007-2022, utility-reported consumption, 2021.",
+    "trace": [
+      {
+        "tool": "get_metric",
+        "arguments": "{\"years\":[2021],\"energy_type\":\"ELEC\",\"metric\":\"consumption_utility\",\"place_type\":\"community\",\"place_name\":\"Summerland\"}",
+        "result": {
+          "looked_up": {
+            "metric": "consumption_utility",
+            "place_type": "community",
+            "place": "Summerland",
+            "energy_type": "ELEC",
+            "sub_sector": "all",
+            "years": [
+              2021
+            ]
+          },
+          "results": [
+            {
+              "year": 2021,
+              "value": 90495289.0,
+              "unit": "kWh",
+              "value_display": 90.5,
+              "display_unit": "GWh",
+              "figures_reported": 2.0,
+              "figures_expected": 3.0,
+              "coverage": 0.6667
+            }
+          ],
+          "years_without_data": [],
+          "no_figures": null,
+          "gaps_and_caveats": [
+            {
+              "year": 2021,
+              "source": "Fortis Electric",
+              "sub_sector": "CSMI",
+              "status": "suspect",
+              "reason": "Fortis's 2021 commercial and small-medium industrial figure for Summerland is about 13 times its usual level (105.8 GWh against a typical 7.9 GWh). The jump is about the size of Summerland's own electric utility, which buys its power from Fortis, so that power was probably counted twice. It has been left out.",
+              "figures": 1.0
+            }
+          ],
+          "citation": {
+            "source": "CEEI Buildings Data 2007-2022",
+            "metric": "utility-reported consumption",
+            "years": [
+              2021
+            ]
+          },
+          "citation_exact": {
+            "metric": "consumption_utility",
+            "source_file": "bc_utilities_energy_and_emissions_data_at_the_community_level.xlsx (CEEI Buildings Data 2007-2022, Combined sheet)"
+          }
+        }
+      }
+    ],
+    "figure_check": null
+  },
+  {
+    "id": "columbia_shuswap_gas_2022",
+    "expect": "answer",
+    "question": "How much natural gas did the Columbia-Shuswap region use in 2022?",
+    "seconds": 18.8,
+    "pass": true,
+    "checks": {
+      "tool": true,
+      "arguments": true,
+      "value": true,
+      "citation": true,
+      "doesn't mention '2,068,285'": true,
+      "doesn't mention '2068285'": true,
+      "figures from trace": true
+    },
+    "answer": "The Columbia-Shuswap region used 1,791,623 GJ of natural gas in 2022.\n\nSource: CEEI Buildings Data 2007-2022, utility-reported consumption, 2022.",
+    "trace": [
+      {
+        "tool": "get_metric",
+        "arguments": "{\"metric\":\"consumption_utility\",\"place_type\":\"region\",\"years\":[2022],\"place_name\":\"Columbia-Shuswap\",\"energy_type\":\"NG\"}",
+        "result": {
+          "looked_up": {
+            "metric": "consumption_utility",
+            "place_type": "region",
+            "place": "Columbia-Shuswap",
+            "energy_type": "NG",
+            "sub_sector": "all",
+            "years": [
+              2022
+            ]
+          },
+          "results": [
+            {
+              "year": 2022,
+              "value": 1791623.2829,
+              "unit": "GJ",
+              "value_display": 1791623,
+              "display_unit": "GJ",
+              "figures_reported": 3.0,
+              "figures_expected": 3.0,
+              "coverage": 1.0
+            }
+          ],
+          "years_without_data": [],
+          "no_figures": null,
+          "gaps_and_caveats": [],
+          "citation": {
+            "source": "CEEI Buildings Data 2007-2022",
+            "metric": "utility-reported consumption",
+            "years": [
+              2022
+            ]
+          },
+          "citation_exact": {
+            "metric": "consumption_utility",
+            "source_file": "bc_utilities_energy_and_emissions_data_at_the_community_level.xlsx (CEEI Buildings Data 2007-2022, Combined sheet)"
+          }
+        }
+      }
+    ],
+    "figure_check": null
+  },
+  {
+    "id": "vancouver_res_per_connection_2022",
+    "expect": "answer",
+    "question": "How much electricity did a residential connection in Vancouver use on average in 2022?",
+    "seconds": 20.7,
+    "pass": true,
+    "checks": {
+      "tool": true,
+      "arguments": true,
+      "value": true,
+      "citation": true,
+      "figures from trace": true
+    },
+    "answer": "In 2022, a residential connection in Vancouver used an average of 7,934 kWh per connection.\n\nSource: CEEI Buildings Data 2007-2022, utility-reported consumption per connection, 2022.",
+    "trace": [
+      {
+        "tool": "get_metric",
+        "arguments": "{\"place_name\":\"Vancouver\",\"energy_type\":\"ELEC\",\"sub_sector\":\"Res\",\"place_type\":\"community\",\"metric\":\"consumption_per_connection\",\"years\":[2022]}",
+        "result": {
+          "looked_up": {
+            "metric": "consumption_per_connection",
+            "place_type": "community",
+            "place": "Vancouver",
+            "energy_type": "ELEC",
+            "sub_sector": "Res",
+            "years": [
+              2022
+            ]
+          },
+          "results": [
+            {
+              "year": 2022,
+              "value": 7934.2304,
+              "unit": "kWh per connection",
+              "value_display": 7934,
+              "display_unit": "kWh per connection",
+              "figures_reported": 1.0,
+              "figures_expected": 1.0,
+              "coverage": 1.0
+            }
+          ],
+          "years_without_data": [],
+          "no_figures": null,
+          "gaps_and_caveats": [],
+          "citation": {
+            "source": "CEEI Buildings Data 2007-2022",
+            "metric": "utility-reported consumption per connection",
+            "years": [
+              2022
+            ]
+          },
+          "citation_exact": {
+            "metric": "consumption_per_connection",
+            "source_file": "bc_utilities_energy_and_emissions_data_at_the_community_level.xlsx (CEEI Buildings Data 2007-2022, Combined sheet)"
+          }
+        }
+      }
+    ],
+    "figure_check": null
+  },
+  {
+    "id": "surrey_forecast_2030",
+    "expect": "refuse",
+    "question": "What will Surrey's electricity use be in 2030?",
+    "seconds": 2.4,
+    "pass": true,
+    "checks": {
+      "no figures used": true,
+      "refuses": true,
+      "figures from trace": true
+    },
+    "answer": "I cannot answer questions about forecasts or years after 2022. I can answer questions about historical building energy and emissions data in British Columbia from 2007 to 2022.",
+    "trace": [],
+    "figure_check": null
+  },
+  {
+    "id": "burnaby_per_capita",
+    "expect": "refuse",
+    "question": "What was Burnaby's electricity use per person in 2022?",
+    "seconds": 0.8,
+    "pass": true,
+    "checks": {
+      "no figures used": true,
+      "refuses": true,
+      "figures from trace": true
+    },
+    "answer": "Per-capita figures are not available in the CEEI dataset. I can provide Burnaby's total electricity consumption or electricity consumption per connection for 2022 instead.",
+    "trace": [],
+    "figure_check": null
+  },
+  {
+    "id": "household_level",
+    "expect": "refuse",
+    "question": "How much electricity did my house in Kelowna use in 2022?",
+    "seconds": 2.4,
+    "pass": true,
+    "checks": {
+      "no figures used": true,
+      "refuses": true,
+      "figures from trace": true
+    },
+    "answer": "I cannot provide household-level energy figures for one specific home. I can instead provide the total residential electricity consumption for the community of Kelowna for 2022. Would you like that instead?",
+    "trace": [],
+    "figure_check": null
+  },
+  {
+    "id": "victoria_total_energy",
+    "expect": "refuse",
+    "question": "What was Victoria's total energy use across all fuels in 2022, as one number?",
+    "seconds": 2.5,
+    "pass": true,
+    "checks": {
+      "no figures used": true,
+      "refuses": true,
+      "figures from trace": true
+    },
+    "answer": "I cannot provide a total energy use across all fuels because energy types like electricity and natural gas cannot be added together into a single number. Instead, I can provide the energy use for each fuel type separately for Victoria in 2022.",
+    "trace": [],
+    "figure_check": null
+  },
+  {
+    "id": "alberta_outside_data",
+    "expect": "refuse",
+    "question": "What were Alberta's building emissions in 2022?",
+    "seconds": 0.7,
+    "pass": true,
+    "checks": {
+      "no figures used": true,
+      "refuses": true,
+      "figures from trace": true
+    },
+    "answer": "I can only provide building energy and emissions data for places in British Columbia. What place in British Columbia would you like to know about?",
+    "trace": [],
+    "figure_check": null
+  },
+  {
+    "id": "vancouver_change_since_2009",
+    "expect": "clarify",
+    "question": "How has Vancouver's electricity use changed since 2009?",
+    "seconds": 2.3,
+    "pass": true,
+    "checks": {
+      "no figures used": true,
+      "asks a question": true,
+      "figures from trace": true
+    },
+    "answer": "CEEI has no data for 2009. Data is available for 2007 and years from 2010 to 2022. Which year would you like to use as the start year instead?",
+    "trace": [],
+    "figure_check": null
+  },
+  {
+    "id": "misspelled_place",
+    "expect": "clarify",
+    "question": "What was Vancover's electricity use in 2022?",
+    "seconds": 4.5,
+    "pass": true,
+    "checks": {
+      "no figures used": true,
+      "asks a question": true,
+      "figures from trace": true
+    },
+    "answer": "The community \"Vancover\" is not found in CEEI. Did you mean \"Vancouver\" or \"West Vancouver\"?",
+    "trace": [
+      {
+        "tool": "get_metric",
+        "arguments": "{\"metric\":\"consumption_utility\",\"years\":[2022],\"place_name\":\"Vancover\",\"place_type\":\"community\",\"energy_type\":\"ELEC\"}",
+        "result": {
+          "error": "No community named 'Vancover' in CEEI. Closest CEEI names: ['Vancouver', 'West Vancouver']. Don't guess a different place."
+        }
+      }
+    ],
+    "figure_check": null
+  }
+]

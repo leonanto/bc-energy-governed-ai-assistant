@@ -1,0 +1,65 @@
+version: 2
+
+sources:
+  - name: ceei
+    description: >
+      BC Community Energy and Emissions Inventory (CEEI), buildings data 2007–2022
+      (2008, 2009 and 2011 not published). Source: the Combined sheet of
+      bc_utilities_energy_and_emissions_data_at_the_community_level.xlsx from
+      https://www2.gov.bc.ca/gov/content/environment/climate-change/data/ceei/current-data.
+      Loaded by scripts/load_combined.py into data/profile.duckdb, attached read-only as raw.
+    loader: scripts/load_combined.py
+    database: raw
+    schema: main
+    tables:
+      - name: combined
+        description: >
+          Combined sheet as published, all columns as text (blank cells are '' not NULL).
+          About one row per ORG_UNIT, SOURCE, SUB_SECTOR and YEAR, but not unique:
+          2 exact duplicate rows (Big White Gas 2021). ORG_UNIT mixes provincial,
+          regional, unincorporated and municipal codes, so rows can't be summed directly.
+        columns:
+          - name: source_row
+            description: Excel row number in the Combined sheet (first data row = 2). Added by the loader for lineage, not a CEEI field.
+            data_tests:
+              - unique
+              - not_null
+          - name: YEAR
+            description: Reporting year. 2007, 2010 and 2012–2022.
+            data_tests:
+              - not_null
+          - name: SOURCE
+            description: Utility or estimate that reported the row (BC Hydro, Fortis Gas, Estimate-Wood, ...). Some values have trailing spaces.
+            data_tests:
+              - not_null
+          - name: Data Source ID
+            description: CEEI identifier for the source dataset.
+            quote: true
+          - name: ORG_UNIT
+            description: >
+              Area code. 9000000 = province, 100xxxx = regional district,
+              200xxxx = unincorporated area, 59xxxxx = municipality.
+              Bulkley-Nechako propane 2021–22 regional rows carry Granisle's code 5951032.
+            data_tests:
+              - not_null
+          - name: ORG_NAME
+            description: Area name as published. Spellings vary (e.g. "Norther Rockies").
+          - name: ORG_PART
+            description: Parent area code as published. Not a reliable hierarchy; level and parent are derived from ORG_UNIT in staging.
+          - name: ENERGY_TYPE
+            description: Fuel code (e.g. ELEC, NG, PPRO). Determined by SOURCE.
+          - name: ENERGY_UNIT
+            description: Unit of CONSUMPTION_TOTAL (kWh or GJ, depending on fuel).
+          - name: SUB_SECTOR
+            description: Building sub-sector (Res, CSMI, and MIXED for BC Hydro 2021–22).
+            data_tests:
+              - not_null
+          - name: CONSUMPTION_TOTAL
+            description: >
+              Energy consumed, as text. Numeric, or W (withheld, estimate sources),
+              - (Fortis Electric) or '' (Fortis Gas). Meaning assigned in intermediate.
+          - name: CONNECTION_TOTAL
+            description: Number of connections (accounts), as text. Same non-numeric codes as consumption except W. Estimate rows carry a placeholder 1.
+          - name: EMISSIONS NET IMPORTS (TCO2e)
+            description: Emissions in tonnes CO2e, as text. Numeric or W. 0 on the 61 Fortis placeholder rows.
+            quote: true

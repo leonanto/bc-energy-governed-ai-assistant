@@ -1,0 +1,141 @@
+version: 2
+
+models:
+  - name: stg_ceei
+    description: >
+      Staging model for CEEI data: exact duplicates removed, text trimmed and blanks
+      set to NULL, the Bulkley-Nechako code recoded, and level, parent and value
+      status columns added. One row per source row; business rules live in intermediate.
+    data_tests:
+      # Grain: one row per org unit, source, sub-sector and year.
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - org_unit
+              - source_name
+              - sub_sector
+              - year
+              - energy_type
+      # Org unit codes are exactly 7 digits.
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "regexp_full_match(org_unit, '[0-9]{7}')"
+    columns:
+      - name: source_row
+        description: "Excel row number of the record in the source file (first data row is 2), kept for lineage."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: year
+        description: "Reporting year, cast to integer."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 2007
+                max_value: 2022
+              config:
+                severity: warn
+
+      - name: org_unit
+        description: "Seven-digit CEEI organization code, with Bulkley-Nechako's 5951032 recoded to its regional code 1005951."
+        data_tests:
+          - not_null
+
+      - name: org_name
+        description: "Organization name as given in the source."
+
+      - name: org_part
+        description: "Source ORG_PART value, kept for reference but not used to derive the parent."
+
+      - name: level
+        description: "Geographic level derived from the org_unit code: province, region, unincorporated or municipality."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['province', 'region', 'unincorporated', 'municipality']
+
+      - name: parent_org_unit
+        description: "Code of the parent org unit: the province for regions and the region for municipalities and unincorporated areas; NULL for the province."
+        data_tests:
+          - not_null:
+              config:
+                where: "level <> 'province'"
+          - relationships:
+              arguments:
+                to: ref('stg_ceei')
+                field: org_unit
+
+      - name: data_source_id
+        description: "Source's identifier for the data provider."
+
+      - name: source_name
+        description: "Data provider, either a utility (e.g. BC Hydro, Fortis Gas) or an Estimate- source."
+
+      - name: energy_type
+        description: "Fuel or energy type the row reports."
+
+      - name: energy_unit
+        description: "Unit of the consumption value as given in the source (KWh or GJ)."
+
+      - name: sub_sector
+        description: "Building sub-sector the row reports, such as Res or CSMI."
+
+      - name: value_status
+        description: "Status of the consumption and emissions values: reported, withheld (W) or not_reported (- or blank)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['reported', 'withheld', 'not_reported']
+
+      - name: connections_status
+        description: "Status of the connections value: reported, not_reported (- or blank) or not_applicable for estimate sources."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['reported', 'not_applicable', 'not_reported']
+
+      - name: consumption_raw
+        description: "Consumption as trimmed source text, kept for intermediate rules and tests."
+
+      - name: connections_raw
+        description: "Connections as trimmed source text, kept for intermediate rules and tests."
+
+      - name: emissions_raw
+        description: "Net-import emissions (tCO2e) as trimmed source text, kept for intermediate rules and tests."
+
+      - name: consumption
+        description: "Consumption as a number, populated only when value_status is reported."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+              config:
+                severity: warn
+
+      - name: emissions
+        description: "Net-import emissions in tCO2e as a number, populated only when value_status is reported."
+        data_tests:
+          # The status keys on consumption, so a reported row whose emissions
+          # don't cast would get NULL emissions without this test.
+          - not_null:
+              config:
+                where: "value_status = 'reported'"
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+              config:
+                severity: warn
+
+      - name: connections
+        description: "Number of connections, populated only when connections_status is reported."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+              config:
+                severity: warn

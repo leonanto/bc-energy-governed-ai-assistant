@@ -1,0 +1,36 @@
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.duckdb
+!data/warehouse.duckdb
+data/raw/
+DECISIONS.md
+LEARNING_LOG.md
+CLAUDE.md
+app/UI_TEST_PLAN.md
+
+# dbt
+ceei_dbt/target/
+ceei_dbt/logs/
+
+
+# Backups of edited files
+_backups/
+*.bak-*
+
+# Local tools and logs
+.claude/
+.agents/
+.vscode/
+node_modules/
+logs/
+
+# Planning docs and data copies
+Portfolio Project Scope*.docx
+Portfolio_Project_Governed_AI_Analytics_Assistant.txt
+reports/*.xlsx

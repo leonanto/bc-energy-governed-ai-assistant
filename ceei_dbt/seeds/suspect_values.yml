@@ -1,0 +1,72 @@
+version: 2
+
+seeds:
+  - name: suspect_values
+    description: >
+      Hand-curated list of CEEI values that are suspect (value set to NULL in
+      intermediate) or carry a caveat (value kept, reason shown). One row per org unit,
+      source, sub-sector and year. A blank org_unit means the row applies to every
+      community (DECISIONS.md 2026-11-26). There is no energy_type column on purpose:
+      every case is electricity and these sources report one fuel each.
+    config:
+      column_types:
+        org_unit: varchar
+        source_name: varchar
+        sub_sector: varchar
+        year: integer
+        status: varchar
+        reason: varchar
+        reason_plain: varchar
+    data_tests:
+      # No duplicate rows: a duplicate would fan out the join in int_ceei_values.
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - org_unit
+              - source_name
+              - sub_sector
+              - year
+    columns:
+      - name: org_unit
+        description: "Seven-digit org unit code as in stg_ceei; NULL means any community."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_ceei')
+                field: org_unit
+
+      - name: source_name
+        description: "Source name exactly as in stg_ceei.source_name."
+        data_tests:
+          - not_null
+
+      - name: sub_sector
+        description: "Sub-sector exactly as in stg_ceei.sub_sector."
+        data_tests:
+          - not_null
+
+      - name: year
+        description: "Reporting year the flag applies to."
+        data_tests:
+          - not_null
+
+      - name: status
+        description: "suspect: value set to NULL downstream; caveat: value kept with the reason attached."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['suspect', 'caveat']
+
+      - name: reason
+        description: "Analyst note: the evidence for the flag, in short technical form (codes such as Res, CSMI, MIXED)."
+        data_tests:
+          - not_null
+
+      - name: reason_plain
+        description: >
+          The same reason in plain words for users: names the place, spells out sub-sectors
+          (residential; commercial and small-medium industrial; mixed-use) and says whether
+          the value was left out. This is what the assistant shows.
+        data_tests:
+          - not_null

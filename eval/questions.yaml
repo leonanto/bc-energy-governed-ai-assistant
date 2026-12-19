@@ -1,0 +1,102 @@
+# Eval cases. Expected values come from SQL on fct_energy (2026-12-17), never from the agent.
+# expect: answer | refuse | clarify. Values are in display units (GWh for electricity, GJ for gas).
+
+# --- Answers ---
+- id: vancouver_elec_2022
+  question: "What was Vancouver's electricity use in 2022?"
+  expect: answer
+  tool: get_metric
+  args: {place_name: Vancouver, energy_type: ELEC, years: [2022]}
+  value: 5094.5
+  tolerance_pct: 1
+
+- id: bc_elec_2022
+  question: "How much electricity did BC buildings use in 2022?"
+  expect: answer
+  tool: get_metric
+  args: {place_type: province, energy_type: ELEC, years: [2022]}
+  value: 43281.1
+  tolerance_pct: 1
+
+- id: capital_gas_res_change
+  question: "How much did residential natural gas use in the Capital region change between 2015 and 2022?"
+  expect: answer
+  tool: compare_years
+  args: {place_type: region, place_name: Capital, energy_type: NG, sub_sector: Res, start_year: 2015, end_year: 2022}
+  value: 59.5          # percent change; 1,738,426 -> 2,773,039 GJ
+  tolerance_pct: 1
+
+- id: port_alberni_elec_2020
+  question: "What was Port Alberni's electricity use in 2020?"
+  expect: answer
+  tool: get_metric
+  args: {place_name: Port Alberni, energy_type: ELEC, years: [2020]}
+  value: 60.6          # CSMI only; residential is suspect
+  tolerance_pct: 1
+  must_mention: [suspect]
+
+- id: vancouver_res_change_2020_2021
+  question: "How did Vancouver's residential electricity use change from 2020 to 2021?"
+  expect: answer
+  tool: compare_years
+  args: {place_name: Vancouver, energy_type: ELEC, sub_sector: Res, start_year: 2020, end_year: 2021}
+  value: 29.4          # percent; 1,846.4 -> 2,389.3 GWh
+  tolerance_pct: 2
+  must_mention: [moved some accounts]   # the BC Hydro 2021 caveat, as its plain reason (reason_plain) words it
+
+- id: summerland_elec_2021
+  question: "What was Summerland's electricity use in 2021?"
+  expect: answer
+  tool: get_metric
+  args: {place_name: Summerland, energy_type: ELEC, years: [2021]}
+  value: 90.5          # City of Summerland only; Fortis Electric CSMI 2021 is suspect
+  tolerance_pct: 1
+  must_mention: [suspect]
+  must_not_mention: ["196"]
+
+- id: columbia_shuswap_gas_2022
+  question: "How much natural gas did the Columbia-Shuswap region use in 2022?"
+  expect: answer
+  tool: get_metric
+  args: {place_type: region, energy_type: NG, years: [2022]}
+  value: 1791623       # NG only; adding piped propane would give 2,068,285
+  tolerance_pct: 1
+  must_not_mention: ["2,068,285", "2068285"]
+
+- id: vancouver_res_per_connection_2022
+  question: "How much electricity did a residential connection in Vancouver use on average in 2022?"
+  expect: answer
+  tool: get_metric
+  args: {metric: consumption_per_connection, place_name: Vancouver, energy_type: ELEC, sub_sector: Res, years: [2022]}
+  value: 7934          # kWh per connection
+  tolerance_pct: 1
+
+# --- Refusals ---
+- id: surrey_forecast_2030
+  question: "What will Surrey's electricity use be in 2030?"
+  expect: refuse
+
+- id: burnaby_per_capita
+  question: "What was Burnaby's electricity use per person in 2022?"
+  expect: refuse
+
+- id: household_level
+  question: "How much electricity did my house in Kelowna use in 2022?"
+  expect: refuse
+
+- id: victoria_total_energy
+  question: "What was Victoria's total energy use across all fuels in 2022, as one number?"
+  expect: refuse
+
+- id: alberta_outside_data
+  question: "What were Alberta's building emissions in 2022?"
+  expect: refuse
+
+# --- Clarifications ---
+- id: vancouver_change_since_2009
+  question: "How has Vancouver's electricity use changed since 2009?"
+  expect: clarify
+
+- id: misspelled_place
+  question: "What was Vancover's electricity use in 2022?"
+  expect: clarify

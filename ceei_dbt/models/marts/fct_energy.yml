@@ -1,0 +1,229 @@
+version: 2
+
+models:
+  - name: fct_energy
+    description: >
+      One row per organization unit, source, energy type, sub-sector, and year.
+      Community level only (municipalities, unincorporated areas and derived lines):
+      published regional and provincial rows stay in int_ceei_values for reconciliation
+      (DECISIONS.md 2026-11-17), so regional and provincial totals are sums of community rows.
+      The table retains withheld, not-reported, not-applicable, and suspect rows
+      so missing values can be explained. Analysis and metric queries should filter
+      on value_status. Consumption must not be summed across energy types because
+      energy_unit differs and a source may report multiple fuels.
+    data_tests:
+      # Grain. not_null on each column can pass while the grain is broken.
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - org_unit
+              - source_name
+              - energy_type
+              - sub_sector
+              - year
+    semantic_model:
+      enabled: true
+    primary_entity: energy_row
+    agg_time_dimension: year_start  
+
+    columns:
+      - name: org_unit
+        entity:
+          type: foreign
+          name: org_unit
+        description: Seven-digit organization unit code; key to dim_org_unit.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_org_unit')
+                field: org_unit
+
+      - name: source_name
+        dimension:
+          type: categorical
+        description: Name of the source providing the energy data.
+        data_tests:
+          - not_null
+
+      - name: energy_type
+        dimension:
+          type: categorical
+        description: Type of energy or fuel reported.
+        data_tests:
+          - not_null
+
+      - name: sub_sector
+        dimension:
+          type: categorical
+        description: Sub-sector associated with the reported value.
+        data_tests:
+          - not_null
+
+      - name: year
+        description: Reporting year.
+        data_tests:
+          - not_null
+
+      - name: year_start
+        description: First day of the reporting year (year as a date), for MetricFlow's time dimension.
+        granularity: year
+        dimension:
+          type: time
+        data_tests:
+          - not_null
+
+      - name: energy_unit
+        dimension:
+          type: categorical
+        description: Unit of consumption for this row. Never sum consumption across different units.
+        data_tests:
+          - not_null
+
+      - name: is_estimate
+        dimension:
+          type: categorical
+        description: >
+          True for CEEI's modelled fuels (Estimate-Heating Oil, Estimate-Propane,
+          Estimate-Wood); false for utility-reported sources. Derived from the
+          source name prefix; assert_estimate_sources_count checks exactly 3 sources.
+        data_tests:
+          - not_null
+
+      - name: consumption
+        description: >
+          Energy consumption in energy_unit. NULL unless value_status is 'reported'.
+          Rows with provenance other than 'reported' carry a regional value copied
+          down, not a calculated one.
+
+      - name: emissions
+        description: >
+          Emissions in tCO2e. NULL unless value_status is 'reported'. Same
+          provenance note as consumption.
+
+      - name: connections
+        description: Number of connections. NULL unless connections_status is 'reported'.
+
+      - name: value_status
+        dimension:
+          type: categorical
+        description: >
+          Status of consumption and emissions: reported, withheld, not_reported,
+          not_applicable (Fortis window, series never served) or suspect (value
+          known to be wrong, set to NULL).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['reported', 'withheld', 'not_reported', 'not_applicable', 'suspect']
+
+      - name: connections_status
+        description: "Status of connections: reported, not_reported or not_applicable."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['reported', 'not_reported', 'not_applicable']
+
+      - name: flag_reason
+        dimension:
+          type: categorical
+        description: >
+          Reason from the suspect_values seed. With value_status 'suspect', why the
+          value was removed; with any other status, a caveat on a kept value. NULL
+          when no seed row applies.
+        data_tests:
+          - not_null:
+              config:
+                where: "value_status = 'suspect'"
+
+      - name: flag_reason_plain
+        dimension:
+          type: categorical
+        description: >
+          flag_reason in plain words, from the seed's reason_plain. This is the reason the
+          assistant shows users. Set exactly when flag_reason is.
+        data_tests:
+          - not_null:
+              config:
+                where: "flag_reason is not null"
+
+      - name: provenance
+        dimension:
+          type: categorical
+        description: >
+          How the row got here: reported (a source row), allocated_from_region (a
+          regional-only value copied to the region's only community) or unallocated
+          (a regional-only value that can't be placed in a community).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['reported', 'allocated_from_region', 'unallocated']
+    metrics:
+      - name: consumption_utility
+        description: Consumption from utility-reported sources, in the row's energy_unit.
+        type: simple
+        agg: sum
+        expr: consumption
+        filter: "{{ Dimension('energy_row__is_estimate') }} = false"  
+
+      - name: emissions_utility
+        description: Emissions from utility-reported sources, in tCO2e.
+        type: simple
+        agg: sum
+        expr: emissions
+        filter: "{{ Dimension('energy_row__is_estimate') }} = false"  
+
+      - name: figures_reported
+        description: >
+          Number of utility-reported community figures in the selection that have a value
+          (value_status 'reported'). One figure is one org unit, source, fuel, sub-sector and year.
+        type: simple
+        agg: sum
+        expr: "case when value_status = 'reported' then 1 else 0 end"
+        filter: "{{ Dimension('energy_row__is_estimate') }} = false"
+
+      - name: figures_expected
+        description: >
+          Number of utility-reported community figures in the selection that should have a value:
+          every figure except not_applicable (a series the utility never served). Withheld, not
+          reported and suspect figures count here but not in figures_reported.
+        type: simple
+        agg: sum
+        expr: "case when value_status <> 'not_applicable' then 1 else 0 end"
+        filter: "{{ Dimension('energy_row__is_estimate') }} = false"
+
+      - name: coverage_utility
+        description: >
+          Share of expected utility-reported figures that have a value (figures_reported /
+          figures_expected). Below 1 means a total leaves out withheld, not reported or suspect
+          figures; report it with the counts, for example "9 of 10 figures reported".
+        type: ratio
+        numerator: figures_reported
+        denominator: figures_expected
+
+      - name: consumption_with_connections
+        description: Helper for consumption_per_connection. Consumption on rows where both consumption and connections are reported.
+        type: simple
+        agg: sum
+        expr: "case when value_status = 'reported' and connections_status = 'reported' then consumption end"
+        filter: "{{ Dimension('energy_row__is_estimate') }} = false"
+        hidden: true
+
+      - name: connections_with_consumption
+        description: Helper for consumption_per_connection. Connections on rows where both consumption and connections are reported.
+        type: simple
+        agg: sum
+        expr: "case when value_status = 'reported' and connections_status = 'reported' then connections end"
+        filter: "{{ Dimension('energy_row__is_estimate') }} = false"
+        hidden: true
+
+      - name: consumption_per_connection
+        description: >
+          Utility-reported consumption per connection, in the row's energy_unit per connection, using
+          only rows where both consumption and connections are reported. Meaningful within one
+          energy type only.
+        type: ratio
+        numerator: consumption_with_connections
+        denominator: connections_with_consumption

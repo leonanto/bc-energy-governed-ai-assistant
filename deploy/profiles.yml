@@ -1,0 +1,10 @@
+# dbt profile for the deployed app. It reads only the committed, already-built warehouse,
+# so it has no attach to raw/profile.duckdb (that file isn't in the repo).
+# Locally, your own ~/.dbt/profiles.yml is used instead (see agent/run_tools.py).
+ceei_dbt:
+  target: deploy
+  outputs:
+    deploy:
+      type: duckdb
+      path: ../data/warehouse.duckdb
+      threads: 1
