@@ -2,7 +2,7 @@
 
 An AI assistant for BC building energy data that answers only from governed metrics, cites its sources and refuses what the data can't answer.
 
-**Live app:** <!-- TODO: add the Streamlit URL after deploying --> coming soon · **Eval:** 15 of 15 cases passed ([report](eval/reports/eval_2026-12-17_2049.md))
+**Live app:** [bc-energy-governed-ai-assistant.streamlit.app](https://bc-energy-governed-ai-assistant.streamlit.app/) · **Eval:** 15 of 15 cases passed ([report](eval/reports/eval_2026-12-17_2049.md))
 
 ![An answer with a caveat about a suspect figure](docs/screenshots/04-suspect-data-caveat.jpg)
 
