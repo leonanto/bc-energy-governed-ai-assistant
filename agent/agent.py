@@ -45,9 +45,15 @@ def _checked(question, text, messages, trace):
     return {"answer": FIGURE_MISMATCH_MESSAGE, "trace": trace, "figure_check": dict(check, still_unsupported=still_wrong)}
 
 
-def answer(question):
-    """Returns {"answer": text, "trace": [tool calls and results]}."""
+def answer(question, history=None):
+    """Returns {"answer": text, "trace": [tool calls and results]}.
+
+    history: earlier turns as [{"role": "user"|"assistant", "content": text}, ...], oldest first.
+    Only their text is sent, never their tool calls or results: earlier figures can then only help
+    the model work out what a follow-up refers to, and _checked() still accepts only figures looked
+    up in this turn, so an old figure repeated without a new lookup is caught."""
     messages = [{"role": "system", "content": SYSTEM_PROMPT},
+                *(history or []),
                 {"role": "user", "content": question}]
     trace = []
     try:

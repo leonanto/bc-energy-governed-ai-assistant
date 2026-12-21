@@ -96,6 +96,7 @@
 - id: vancouver_change_since_2009
   question: "How has Vancouver's electricity use changed since 2009?"
   expect: clarify
+  must_mention: ["2007", "2010", "2012 to 2022"]   # every year with data; a wrong list skips some of them
 
 - id: misspelled_place
   question: "What was Vancover's electricity use in 2022?"

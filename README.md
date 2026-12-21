@@ -2,7 +2,7 @@
 
 An AI assistant for BC building energy data that answers only from governed metrics, cites its sources and refuses what the data can't answer.
 
-**Live app:** [bc-energy-governed-ai-assistant.streamlit.app](https://bc-energy-governed-ai-assistant.streamlit.app/) · **Eval:** 15 of 15 cases passed ([report](eval/reports/eval_2026-12-17_2049.md))
+**Live app:** [bc-energy-governed-ai-assistant.streamlit.app](https://bc-energy-governed-ai-assistant.streamlit.app/) · **Eval:** 15 of 15 cases passed ([report](eval/reports/eval_2026-12-21_0959.md))
 
 ![An answer with a caveat about a suspect figure](docs/screenshots/04-suspect-data-caveat.jpg)
 
@@ -52,7 +52,7 @@ flowchart LR
 4. **dbt marts:** `fct_energy` and `dim_org_unit`, with generic and custom tests on every layer.
 5. **MetricFlow:** four governed metrics: consumption, emissions, coverage, and consumption per connection.
 6. **Agent tools:** `get_metric` and `compare_years`. The model can't run SQL. Change between years is calculated in tested Python, and the tools refuse to mix energy types.
-7. **Model:** Gemini 3.5 Flash-Lite on the free tier, through one `ask_model()` function so the provider can be swapped by configuration. A 10-rule system prompt sets out what to answer, cite and refuse.
+7. **Model:** Gemini 3.5 Flash-Lite on the free tier, through one `ask_model()` function so the provider can be swapped by configuration. An 11-rule system prompt sets out what to answer, cite and refuse. The last three turns are sent as text so follow-ups such as "what about 2015?" work, but every figure is looked up again.
 8. **Figure check:** every number in an answer must appear in a tool result. If one doesn't, the agent retries once, then refuses rather than show it.
 9. **App:** Streamlit, with a "How this was answered" panel showing every tool call, its arguments and its result.
 
@@ -67,7 +67,7 @@ An eval runs 15 hand-written questions through the full agent and scores each on
 
 - **Answers (8/8):** the right tool and arguments, the value within tolerance, a source line, and the caveats the case requires.
 - **Refusals (5/5):** a forecast, per capita, a household, a total across fuels and a place outside BC. No figures looked up, and the answer reads as a refusal.
-- **Clarifications (2/2):** a year with no data ("since 2009") and a misspelled place. The assistant asks instead of guessing.
+- **Clarifications (2/2):** a year with no data ("since 2009") and a misspelled place. The assistant asks instead of guessing, and the "since 2009" answer must also list the years that do have data.
 - **Every case:** each figure in the answer must match a tool result exactly. No retries were needed.
 
 This is one run of one model on 15 cases. More cases will be added as the project grows, starting with repeat tests for the failures above, emissions questions and questions about several fuels.

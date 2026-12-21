@@ -23,6 +23,7 @@ except Exception:
 
 from agent.agent import answer  # noqa: E402  (after the secrets are in the environment)
 
+HISTORY_TURNS = 3  # earlier question-and-answer pairs sent with each question, for follow-ups
 MAX_QUESTIONS_PER_DAY = int(os.getenv("MAX_QUESTIONS_PER_DAY", "100"))  # about 250 model requests
 EXAMPLES = [
     "What was Vancouver's electricity use in 2022?",
@@ -99,7 +100,19 @@ for i, example in enumerate(EXAMPLES):
     if cols[i % 2].button(example, use_container_width=True):
         clicked = example
 
-def answer_item(item):
+def chat_history(earlier_items):
+    """The last HISTORY_TURNS answered turns as user/assistant messages, text only. Turns that hit the
+    question or rate limit, or failed, are left out: they carry no context worth following up on."""
+    usable = [i for i in earlier_items
+              if i.get("answer") and not i.get("warning") and not i.get("error")]
+    messages = []
+    for i in usable[-HISTORY_TURNS:]:
+        messages += [{"role": "user", "content": i["question"]},
+                     {"role": "assistant", "content": i["answer"]}]
+    return messages
+
+
+def answer_item(item, earlier_items):
     """Fills in item's answer. Counted once, so an answer cut short by a new message isn't counted twice."""
     if not item.get("counted"):
         if not take_question():
@@ -109,7 +122,7 @@ def answer_item(item):
         item["counted"] = True
     with st.spinner("Looking up governed metrics…"):
         try:
-            result = answer(item["question"])
+            result = answer(item["question"], history=chat_history(earlier_items))
         except Exception as exc:  # keep the page up; show the reason
             result = {"answer": "Something went wrong while answering. Please try again.",
                       "trace": [], "error": str(exc)}
@@ -124,12 +137,12 @@ question = st.chat_input("Ask about BC building energy or emissions") or clicked
 if question:
     st.session_state.history.append({"question": question, "answer": None, "trace": []})
 
-for item in st.session_state.history:
+for n, item in enumerate(st.session_state.history):
     with st.chat_message("user"):
         st.markdown(item["question"])
     with st.chat_message("assistant"):
         if item["answer"] is None:
-            answer_item(item)
+            answer_item(item, st.session_state.history[:n])
         if item.get("warning"):
             st.warning(item["answer"])
             if not item.get("counted"):

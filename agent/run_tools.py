@@ -26,6 +26,7 @@ ENERGY_TYPES = {"ELEC", "NG", "PPRO", "RNG"}
 SUB_SECTORS = {"Res", "CSMI", "MIXED"}
 FIRST_YEAR, LAST_YEAR = 2007, 2022
 YEARS_WITHOUT_DATA = {2008, 2009, 2011}
+YEARS_WITH_DATA_TEXT = "2007, 2010 and 2012 to 2022"  # also in rule 2 of agent/prompts.py
 COMMUNITY_LEVELS = ("municipality", "unincorporated", "unallocated")
 SOURCE_LABEL = "CEEI Buildings Data 2007-2022"
 METRIC_LABELS = {
@@ -205,7 +206,9 @@ def run_compare_years(args):
         raise ToolError("start_year and end_year must be whole years, with start_year before end_year.")
     for year in (start, end):
         if year in YEARS_WITHOUT_DATA:
-            raise ToolError(f"CEEI has no data for {year}. Ask which nearby year to use; don't pick one yourself.")
+            # Worded for users: the model sometimes repeats it as its whole answer.
+            raise ToolError(f"CEEI has no data for {year}. It has data for {YEARS_WITH_DATA_TEXT}. "
+                            f"Which of those years would you like to use instead?")
     lookup = {k: args.get(k) for k in ("metric", "place_type", "place_name", "energy_type", "sub_sector")}
     lookup["years"] = [start, end]
     base = run_get_metric({k: v for k, v in lookup.items() if v is not None})

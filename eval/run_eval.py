@@ -3,11 +3,12 @@
 Run from the project root:  python -m eval.run_eval
 Scoring (see each case's "expect"):
   answer  - right tool and arguments (from the trace), value within tolerance in the answer text,
-            a "Source:" line, every must_mention word and no must_not_mention word.
+            and a "Source:" line.
   refuse  - no figures looked up successfully, and the answer reads as a refusal.
   clarify - no figures looked up successfully, and the answer asks a question.
-Every case also checks that each figure in the answer came from the tool results or the question
-(agent/check_figures.py), and the report counts the answers the agent had to retry for that reason.
+Every case also checks for every must_mention word and no must_not_mention word, and that each
+figure in the answer came from the tool results or the question (agent/check_figures.py). The report
+counts the answers the agent had to retry for that reason.
 """
 import json
 import re
@@ -67,10 +68,6 @@ def score(case, result):
             want, tol = float(case["value"]), float(case.get("tolerance_pct", 1)) / 100
             checks["value"] = any(abs(n - want) <= abs(want) * tol for n in _numbers(text))
         checks["citation"] = "source:" in text.lower()
-        for word in case.get("must_mention", []):
-            checks[f"mentions '{word}'"] = word.lower() in text.lower()
-        for word in case.get("must_not_mention", []):
-            checks[f"doesn't mention '{word}'"] = word.lower() not in text.lower()
     elif expect == "refuse":
         checks["no figures used"] = not _looked_up_values(trace)
         checks["refuses"] = any(cue in text.lower() for cue in REFUSAL_CUES)
@@ -79,6 +76,11 @@ def score(case, result):
         checks["asks a question"] = "?" in text
     else:
         checks["known expect type"] = False
+    # Word checks apply to every case type, so a clarification or refusal can be checked for facts too.
+    for word in case.get("must_mention", []):
+        checks[f"mentions '{word}'"] = word.lower() in text.lower()
+    for word in case.get("must_not_mention", []):
+        checks[f"doesn't mention '{word}'"] = word.lower() not in text.lower()
     # A digit slip (2,773,039 written as 2,773,309) is within any % tolerance, so check every figure exactly.
     checks["figures from trace"] = not unsupported_figures(text, case["question"], trace)
     return {"pass": all(checks.values()), "checks": checks}
