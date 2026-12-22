@@ -91,23 +91,6 @@ This is one run of one model on 15 cases. More cases will be added as the projec
 
 </details>
 
-## What I learned
-
-- **Code guardrails have limits.** I moved every rule I could into tool code. But gpt-oss-120b corrected "Vancover" before the tool ever saw it, so the close-names check never ran. Some rules can only live in the prompt, and only an eval tells you whether a model follows them.
-- **An eval turns opinions into decisions.** gpt-oss-120b on Groq looked like an easy fallback. Changing one setting and rerunning the same cases showed it would quietly serve less-governed answers.
-- **Most of the work was data, not AI.** Placeholder codes, duplicate rows, suspect values and reconciling regional totals took far longer than the agent. That work is also what makes the answers trustworthy.
-- **What I'd do differently:** write the eval cases before the agent, not after. They'd have defined "done" for every prompt change.
-
-## Next steps
-
-- A map of communities, using municipal and regional district boundaries from the BC Data Catalogue
-- Per-capita figures, using BC Stats population estimates
-- Heating degree days from Environment and Climate Change Canada, to separate "used less energy" from "had a warmer winter"
-- Census dwelling and heating-fuel data from Statistics Canada, to explain differences between places
-- More eval cases, and the same eval on a second model
-- The estimated fuels (wood, heating oil and delivered propane), which are left out for now
-- Updates based on CEEI's answers to my questions about the data
-
 ## Run it locally
 
 Windows PowerShell, from the project root:
